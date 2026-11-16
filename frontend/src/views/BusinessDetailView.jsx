@@ -35,10 +35,16 @@ export default function BusinessDetailView() {
 
   if (loading && !n) return <div className="contenedor seccion"><Spinner /></div>
   if (error) return <div className="contenedor seccion"><ErrorState error={error} onRetry={recargar} /></div>
+  if (!n) return null
+
+  // Listas y propiedades seguras
+  const tagsSeguros = Array.isArray(n.tags) ? n.tags : []
+  const imagenesSeguras = Array.isArray(n.imagenes) ? n.imagenes : []
+  const preciosSeguros = Array.isArray(n.precios) ? n.precios : []
 
   // Editar / eliminar: solo visibles para el propietario (el backend también lo exige).
   const esDueno = user?.id === n.propietario_id
-  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${n.direccion}, ${n.municipio}, ${n.estado}`)}`
+  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${n.direccion ?? ''}, ${n.municipio ?? ''}, ${n.estado ?? ''}`)}`
 
   async function eliminar() {
     setBorrando(true)
@@ -57,18 +63,18 @@ export default function BusinessDetailView() {
   return (
     <div className="contenedor seccion">
       <div className="detalle-grid">
-        <div className="detalle-galeria"><Gallery imagenes={n.imagenes} nombre={n.nombre_negocio} /></div>
+        <div className="detalle-galeria"><Gallery imagenes={imagenesSeguras} nombre={n.nombre_negocio} /></div>
 
         <header className="detalle-cabecera">
           <div className="detalle-titulo">
             <h1>{n.nombre_negocio}</h1>
             {n.verificado && <VerifiedBadge />}
           </div>
-          {n.tags.length > 0 && <div className="pildoras">{n.tags.map((t) => <TagChip key={t.id} tag={t} />)}</div>}
+          {tagsSeguros.length > 0 && <div className="pildoras">{tagsSeguros.map((t) => <TagChip key={t.id} tag={t} />)}</div>}
           <div className="detalle-calificacion">
-            <Stars valor={n.promedio_estrellas} tamano={20} />
+            <Stars valor={n.promedio_estrellas ?? 0} tamano={20} />
             <span>
-              {n.total_resenas ? <><strong>{n.promedio_estrellas.toFixed(1)}</strong> / 5 · {pluralResenas(n.total_resenas)}</> : 'Sin reseñas aún'}
+              {n.total_resenas ? <><strong>{(n.promedio_estrellas ?? 0).toFixed(1)}</strong> / 5 · {pluralResenas(n.total_resenas)}</> : 'Sin reseñas aún'}
             </span>
           </div>
         </header>
@@ -104,7 +110,7 @@ export default function BusinessDetailView() {
           <h2>Acerca de este negocio</h2>
           <p className="descripcion">{n.descripcion}</p>
           <h2>Precios</h2>
-          <PriceList precios={n.precios} />
+          <PriceList precios={preciosSeguros} />
         </section>
 
         <div className="detalle-resenas"><ReviewSection negocio={n} onChanged={recargar} /></div>

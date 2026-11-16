@@ -14,7 +14,7 @@ function Kpi({ icono: Icono, etiqueta, valor, testid }) {
     <div className="kpi" data-testid={testid}>
       <span className="kpi-icono"><Icono size={22} aria-hidden="true" /></span>
       <div>
-        <div className="kpi-valor">{valor}</div>
+        <div className="kpi-valor">{valor ?? 0}</div>
         <div className="kpi-etiqueta">{etiqueta}</div>
       </div>
     </div>
@@ -30,11 +30,20 @@ export default function SuperAdminView() {
   const tags = useAsync((s) => superAdmin.distribucionTags(s), [])
 
   const m = metricas.data
-  const puntos = (actividad.data?.puntos ?? []).map((p) => ({
+  
+  // Listas y puntos seguros con respaldos en arreglos vacíos
+  const puntosActividad = Array.isArray(actividad.data?.puntos) ? actividad.data.puntos : []
+  const tagsDistribucion = Array.isArray(tags.data) ? tags.data : []
+
+  const puntos = puntosActividad.map((p) => ({
     etiqueta: periodo === 'semana' ? `Sem. ${formatoFechaCorta(p.inicio)}` : formatoFechaCorta(p.inicio),
-    usuarios: p.usuarios_activos,
+    usuarios: p.usuarios_activos ?? 0,
   }))
-  const distribucion = (tags.data ?? []).map((t) => ({ nombre: `${t.icono ? `${t.icono} ` : ''}${t.nombre}`, negocios: t.total_negocios }))
+
+  const distribucion = tagsDistribucion.map((t) => ({ 
+    nombre: `${t.icono ? `${t.icono} ` : ''}${t.nombre ?? 'Sin nombre'}`, 
+    negocios: t.total_negocios ?? 0 
+  }))
 
   return (
     <section aria-labelledby="titulo-metricas">
@@ -50,7 +59,7 @@ export default function SuperAdminView() {
             <Kpi icono={MessageSquare} etiqueta="Reseñas totales" valor={m.total_resenas} testid="kpi-resenas" />
           </div>
           <p className="texto-suave activos-resumen" data-testid="activos-resumen">
-            Usuarios activos: <strong>{m.usuarios_activos_hoy}</strong> hoy · <strong>{m.usuarios_activos_7_dias}</strong> en 7 días · <strong>{m.usuarios_activos_30_dias}</strong> en 30 días
+            Usuarios activos: <strong>{m.usuarios_activos_hoy ?? 0}</strong> hoy · <strong>{m.usuarios_activos_7_dias ?? 0}</strong> en 7 días · <strong>{m.usuarios_activos_30_dias ?? 0}</strong> en 30 días
           </p>
         </>
       )}

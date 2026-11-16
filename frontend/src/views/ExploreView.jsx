@@ -65,7 +65,12 @@ export default function ExploreView() {
   const zonasLista = useAsync((s) => zonas(s), [])
   const tagsLista = useAsync((s) => categorias({}, s), [])
 
-  const zonasOpciones = zonasLista.data ?? []
+  // Listas seguras con respaldo a arreglo vacío
+  const zonasOpciones = Array.isArray(zonasLista.data) ? zonasLista.data : []
+  const tagsOpciones = Array.isArray(tagsLista.data) ? tagsLista.data : []
+  const datos = lista.data
+  const itemsNegocios = Array.isArray(datos?.items) ? datos.items : []
+
   const zonasConActual = zona && !zonasOpciones.some((z) => z.zona === zona) ? [{ zona, total_negocios: 0 }, ...zonasOpciones] : zonasOpciones
 
   const activos = (zona ? 1 : 0) + tagIds.length + (orden !== 'fecha' ? 1 : 0)
@@ -83,7 +88,6 @@ export default function ExploreView() {
     paginaPrevia.current = page
   }, [page])
 
-  const datos = lista.data
   return (
     <div className="contenedor seccion explorar">
       <h1 className="titulo-pagina">Explorar negocios</h1>
@@ -95,7 +99,7 @@ export default function ExploreView() {
         zonas={zonasConActual}
         tagIds={tagIds}
         onTag={(id) => actualizar({ tag: tagIds.includes(id) ? tagIds.filter((t) => t !== id) : [...tagIds, id] })}
-        tags={tagsLista.data ?? []}
+        tags={tagsOpciones}
         orden={orden}
         onOrden={(v) => actualizar({ orden: v === 'fecha' ? '' : v })}
         soloZona={soloZona}
@@ -107,7 +111,7 @@ export default function ExploreView() {
       <div ref={resultados} className="resultados" aria-live="polite" aria-busy={lista.loading}>
         {datos && (
           <p className="resultados-total" data-testid="total-resultados">
-            {pluralNegocios(datos.total)} {datos.total === 1 ? 'encontrado' : 'encontrados'}
+            {pluralNegocios(datos.total ?? itemsNegocios.length)} {(datos.total ?? itemsNegocios.length) === 1 ? 'encontrado' : 'encontrados'}
             {zona && !soloZona && orden === 'cercania' ? ' · primero los de tu zona' : ''}
           </p>
         )}
@@ -115,16 +119,16 @@ export default function ExploreView() {
         {!datos && lista.loading && (
           <div className="rejilla-tarjetas">{Array.from({ length: 6 }, (_, i) => <BusinessCardSkeleton key={i} />)}</div>
         )}
-        {datos && datos.items.length === 0 && (
+        {datos && itemsNegocios.length === 0 && (
           <EmptyState titulo="No encontramos negocios con esos filtros" icono={SearchX}>
             Prueba con otras palabras o <button type="button" className="enlace-boton" onClick={limpiar}>limpia los filtros</button>.
             {' '}¿Tienes un negocio? <Link to="/registro" state={{ from: '/mi-negocio' }}>Publícalo gratis</Link>.
           </EmptyState>
         )}
-        {datos && datos.items.length > 0 && (
+        {datos && itemsNegocios.length > 0 && (
           <div className={lista.loading ? 'cargando' : ''}>
-            <BusinessGrid negocios={datos.items} />
-            <Pagination page={datos.page} pages={datos.pages} onChange={(p) => actualizar({ page: p === 1 ? '' : p })} />
+            <BusinessGrid negocios={itemsNegocios} />
+            <Pagination page={datos.page ?? 1} pages={datos.pages ?? 1} onChange={(p) => actualizar({ page: p === 1 ? '' : p })} />
           </div>
         )}
       </div>
