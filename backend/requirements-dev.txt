@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.28.1
+zxing-cpp==3.1.1   # decodifica los QR generados para verificar que apuntan a la URL correcta
+pgserver==0.1.4    # PostgreSQL temporal para correr los tests sin Docker

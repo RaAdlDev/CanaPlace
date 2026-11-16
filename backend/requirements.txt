@@ -1,0 +1,13 @@
+# Versiones exactas con las que se probó el backend (Python 3.12)
+fastapi==0.162.7
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.1.8
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pydantic[email]==2.14.3
+pydantic-settings==2.16.3
+python-multipart==0.0.33
+Pillow==13.0.0
+qrcode[pil]==8.2
+PyJWT==2.15.1
+bcrypt==5.0.0
