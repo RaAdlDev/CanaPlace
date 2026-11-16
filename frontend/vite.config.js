@@ -1,9 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// En desarrollo y en `vite preview`, /api y /media se envían al backend (evita CORS).
-// En producción (Docker) esa misma tarea la hace nginx (ver nginx.conf).
-const backend = process.env.VITE_PROXY_TARGET || 'http://localhost:8000'
+// En desarrollo local, usa la variable de entorno o apunta a localhost
+const backend = process.env.VITE_PROXY_TARGET || process.env.BACKEND_URL || 'http://localhost:8000'
 const proxy = { '/api': backend, '/media': backend }
 
 export default defineConfig({
