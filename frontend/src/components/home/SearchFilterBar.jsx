@@ -7,8 +7,27 @@ import TagChip from '../common/TagChip'
  * Barra de búsqueda y filtros avanzados. Es "sticky" en pantallas grandes y en móvil
  * los filtros se pliegan detrás del botón "Filtros".
  */
-export default function SearchFilterBar({ texto, onTexto, zona, onZona, zonas, tagIds, onTag, tags, orden, onOrden, soloZona, onSoloZona, activos, onLimpiar }) {
+export default function SearchFilterBar({ 
+  texto = '', 
+  onTexto, 
+  zona = '', 
+  onZona, 
+  zonas = [], 
+  tagIds = [], 
+  onTag, 
+  tags = [], 
+  orden = '', 
+  onOrden, 
+  soloZona = false, 
+  onSoloZona, 
+  activos = 0, 
+  onLimpiar 
+}) {
   const [abierto, setAbierto] = useState(false)
+
+  // Aseguramos que zonas y tags siempre sean arreglos seguros
+  const zonasSeguras = Array.isArray(zonas) ? zonas : []
+  const tagsSeguros = Array.isArray(tags) ? tags : []
 
   return (
     <div className="filtros" role="search">
@@ -16,7 +35,14 @@ export default function SearchFilterBar({ texto, onTexto, zona, onZona, zonas, t
         <div className="buscador">
           <Search size={18} aria-hidden="true" />
           <label htmlFor="filtro-q" className="solo-lector">Buscar negocios</label>
-          <input id="filtro-q" type="search" value={texto} onChange={(e) => onTexto(e.target.value)} placeholder="Negocio, platillo, servicio o palabra clave" autoComplete="off" />
+          <input 
+            id="filtro-q" 
+            type="search" 
+            value={texto} 
+            onChange={(e) => onTexto(e.target.value)} 
+            placeholder="Negocio, platillo, servicio o palabra clave" 
+            autoComplete="off" 
+          />
           {texto && (
             <button type="button" className="icon-btn" onClick={() => onTexto('')} aria-label="Borrar búsqueda"><X size={16} /></button>
           )}
@@ -32,7 +58,7 @@ export default function SearchFilterBar({ texto, onTexto, zona, onZona, zonas, t
             <label htmlFor="filtro-zona">Zona</label>
             <select id="filtro-zona" value={zona} onChange={(e) => onZona(e.target.value)}>
               <option value="">Todas las zonas</option>
-              {zonas.map((z) => (
+              {zonasSeguras.map((z) => (
                 <option key={z.zona} value={z.zona}>{z.zona} ({z.total_negocios})</option>
               ))}
             </select>
@@ -55,9 +81,9 @@ export default function SearchFilterBar({ texto, onTexto, zona, onZona, zonas, t
           )}
         </div>
 
-        {tags.length > 0 && (
+        {tagsSeguros.length > 0 && (
           <div className="filtros-tags" role="group" aria-label="Categorías">
-            {tags.map((t) => (
+            {tagsSeguros.map((t) => (
               <TagChip key={t.id} tag={t} seleccionada={tagIds.includes(t.id)} onClick={() => onTag(t.id)} />
             ))}
           </div>

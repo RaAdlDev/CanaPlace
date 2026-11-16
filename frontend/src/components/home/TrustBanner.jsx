@@ -7,6 +7,7 @@ export default function TrustBanner() {
     { icono: Users, titulo: 'Para la comunidad local', texto: 'Conectamos a vecinos con los emprendedores de su zona.' },
     { icono: Handshake, titulo: 'Sin intermediarios ni pagos en línea', texto: 'Tú tratas directo con el negocio, por llamada o WhatsApp.' },
   ]
+
   return (
     <section className="confianza" aria-label="Nuestro propósito">
       <div className="contenedor confianza-grid">
