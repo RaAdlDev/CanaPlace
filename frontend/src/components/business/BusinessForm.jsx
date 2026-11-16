@@ -139,7 +139,7 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
 
       <fieldset>
         <legend>Datos del negocio</legend>
-        {texto('nombre_negocio', 'Nombre del negocio *', { placeholder: 'Ej. Taller Don Pepe' })}
+        {texto('nombre_negocio', 'Nombre del negocio *', { placeholder: 'Ej. Decoradora Atelier' })}
         <Field label="Descripción *" error={errores.descripcion} hint={`${v.descripcion.length}/2000 · Cuenta qué ofreces y qué te hace especial`}>
           {(p) => <textarea {...p} rows={4} maxLength={2000} value={v.descripcion} onChange={cambiar('descripcion')} />}
         </Field>
@@ -149,8 +149,8 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
         <legend>Ubicación</legend>
         {texto('direccion', 'Dirección *', { placeholder: 'Calle, número y colonia', autoComplete: 'street-address' })}
         <div className="fila-2">
-          {texto('municipio', 'Municipio *', { placeholder: 'Ej. Sombrerete' })}
-          {texto('estado', 'Estado *', { placeholder: 'Ej. Zacatecas' })}
+          {texto('municipio', 'Municipio *', { placeholder: 'Ej. Canatlan' })}
+          {texto('estado', 'Estado *', { placeholder: 'Ej. Durango' })}
         </div>
         <small className="texto-suave">Los clientes te encuentran por municipio y estado: escríbelos igual que ellos los buscarían.</small>
       </fieldset>
