@@ -111,3 +111,20 @@ export const superAdmin = {
   distribucionTags: (signal) => get('/super-admin/distribucion-tags', {}, signal),
   cambiarRol: (id, rol) => enviar('patch', `/super-admin/usuarios/${id}/rol`, { rol }),
 }
+/**
+ * Construye la URL absoluta o relativa correcta para recursos multimedia (/media/...).
+ */
+export function urlMedia(rutaRelativa) {
+  if (!rutaRelativa) return ''
+  if (rutaRelativa.startsWith('http://') || rutaRelativa.startsWith('https://')) {
+    return rutaRelativa
+  }
+  
+  // Extrae el dominio base del backend quitando el sufijo '/api' de la baseURL
+  const backendBase = api.defaults.baseURL.replace(/\/api$/, '')
+  const limpia = rutaRelativa.startsWith('/') ? rutaRelativa : `/${rutaRelativa}`
+  const conMedia = limpia.startsWith('/media') ? limpia : `/media${limpia}`
+  
+  // Si estamos en local (baseURL es '/api'), devuelve '/media/...'; si estamos en producción, antepone el dominio del backend
+  return api.defaults.baseURL === '/api' ? conMedia : `${backendBase}${conMedia}`
+}
