@@ -1,12 +1,14 @@
 import axios from 'axios'
 import { TOKEN_KEY } from '../utils/constants'
 
+// En desarrollo usa '/api' (proxy de Vite); en producción usa la URL completa de tu backend en Railway
+const baseURL = import.meta.env.VITE_API_URL || '/api'
+
 /**
  * Cliente de la API de CanaPlace (FastAPI).
- * baseURL relativa: en desarrollo la atiende el proxy de Vite y en Docker nginx (sin CORS).
  */
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: baseURL,
   timeout: 30000,
   // FastAPI espera ?tag=1&tag=2 (no tag[]=1&tag[]=2)
   paramsSerializer: { indexes: null },
