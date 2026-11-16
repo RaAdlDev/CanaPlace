@@ -5,6 +5,7 @@ import { Calificacion } from '../common/Stars'
 import TagChip from '../common/TagChip'
 import VerifiedBadge from '../common/VerifiedBadge'
 import ContactButtons from './ContactButtons'
+import { urlMedia } from '../../services/api' // <-- Importamos urlMedia
 
 /** Tarjeta de negocio: miniatura, insignia, etiquetas, dirección corta, contacto, estrellas y precio. */
 export default function BusinessCard({ negocio: n }) {
@@ -17,7 +18,8 @@ export default function BusinessCard({ negocio: n }) {
     <article className="tarjeta" data-testid="tarjeta-negocio">
       <Link to={destino} className="tarjeta-imagen" tabIndex={-1} aria-hidden="true">
         {n.miniatura_url ? (
-          <img src={n.miniatura_url} alt="" loading="lazy" width="400" height="267" />
+          /* Aplicamos urlMedia a la miniatura del negocio para que apunte al backend en Railway */
+          <img src={urlMedia(n.miniatura_url)} alt="" loading="lazy" width="400" height="267" />
         ) : (
           <div className="imagen-vacia"><Store size={36} /></div>
         )}
