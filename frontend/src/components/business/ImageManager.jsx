@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, Trash2 } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
-import { negocios } from '../../services/api'
+import { negocios, urlMedia } from '../../services/api' // <-- Importamos urlMedia desde los servicios de la API
 import { MAX_IMAGEN_MB, MAX_IMAGENES, TIPOS_IMAGEN } from '../../utils/constants'
 import { parseApiError } from '../../utils/errors'
 import ConfirmDialog from '../common/ConfirmDialog'
@@ -62,7 +62,8 @@ export default function ImageManager({ negocioId, imagenes = [], onChanged }) {
       <ul className="imagenes-lista">
         {imagenesSeguras.map((im, i) => (
           <li key={im.id}>
-            <img src={im.miniatura_url} alt={`Foto ${i + 1} de tu negocio`} />
+            {/* Aplicamos urlMedia para que apunte correctamente al backend */}
+            <img src={urlMedia(im.miniatura_url)} alt={`Foto ${i + 1} de tu negocio`} />
             <button type="button" className="icon-btn peligro" onClick={() => setPorBorrar(im)} aria-label={`Eliminar foto ${i + 1}`}><Trash2 size={16} /></button>
           </li>
         ))}
