@@ -1,8 +1,10 @@
 import axios from 'axios'
 import { TOKEN_KEY } from '../utils/constants'
 
-// En desarrollo usa '/api' (proxy de Vite); en producción usa la URL completa de tu backend en Railway
-const baseURL = import.meta.env.VITE_API_URL || '/api'
+// Si estamos en producción (Railway), usa directamente la URL pública de tu backend; si no, usa '/api' (proxy de Vite en local)
+const baseURL = import.meta.env.PROD 
+  ? 'https://canaplacedev.up.railway.app' 
+  : '/api'
 
 /**
  * Cliente de la API de CanaPlace (FastAPI).
