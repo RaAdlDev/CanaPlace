@@ -7,14 +7,17 @@ import { parseApiError } from '../../utils/errors'
 import ConfirmDialog from '../common/ConfirmDialog'
 
 /** Sube y elimina las fotos del negocio. El servidor las redimensiona (máx. 1200 px) y comprime a WebP. */
-export default function ImageManager({ negocioId, imagenes, onChanged }) {
+export default function ImageManager({ negocioId, imagenes = [], onChanged }) {
   const toast = useToast()
   const entrada = useRef(null)
   const [progreso, setProgreso] = useState(null)
   const [error, setError] = useState('')
   const [porBorrar, setPorBorrar] = useState(null)
   const [borrando, setBorrando] = useState(false)
-  const libres = MAX_IMAGENES - imagenes.length
+
+  // Aseguramos que imagenes siempre sea un arreglo seguro
+  const imagenesSeguras = Array.isArray(imagenes) ? imagenes : []
+  const libres = MAX_IMAGENES - imagenesSeguras.length
 
   async function alElegir(e) {
     const archivos = Array.from(e.target.files || [])
@@ -31,7 +34,7 @@ export default function ImageManager({ negocioId, imagenes, onChanged }) {
     try {
       await negocios.subirImagenes(negocioId, archivos, setProgreso)
       toast.success(archivos.length === 1 ? 'Foto agregada' : `${archivos.length} fotos agregadas`)
-      onChanged()
+      onChanged?.()
     } catch (err) {
       setError(parseApiError(err).message)
     } finally {
@@ -45,7 +48,7 @@ export default function ImageManager({ negocioId, imagenes, onChanged }) {
       await negocios.eliminarImagen(negocioId, porBorrar.id)
       toast.success('Foto eliminada')
       setPorBorrar(null)
-      onChanged()
+      onChanged?.()
     } catch (err) {
       toast.error(parseApiError(err).message)
     } finally {
@@ -55,9 +58,9 @@ export default function ImageManager({ negocioId, imagenes, onChanged }) {
 
   return (
     <div className="gestor-imagenes">
-      <p className="texto-suave">{imagenes.length} de {MAX_IMAGENES} fotos · JPEG, PNG o WebP de hasta {MAX_IMAGEN_MB} MB. Se optimizan automáticamente.</p>
+      <p className="texto-suave">{imagenesSeguras.length} de {MAX_IMAGENES} fotos · JPEG, PNG o WebP de hasta {MAX_IMAGEN_MB} MB. Se optimizan automáticamente.</p>
       <ul className="imagenes-lista">
-        {imagenes.map((im, i) => (
+        {imagenesSeguras.map((im, i) => (
           <li key={im.id}>
             <img src={im.miniatura_url} alt={`Foto ${i + 1} de tu negocio`} />
             <button type="button" className="icon-btn peligro" onClick={() => setPorBorrar(im)} aria-label={`Eliminar foto ${i + 1}`}><Trash2 size={16} /></button>

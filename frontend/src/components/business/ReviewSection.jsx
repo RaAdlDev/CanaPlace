@@ -61,9 +61,9 @@ export default function ReviewSection({ negocio, onChanged }) {
   const [porBorrar, setPorBorrar] = useState(null)
   const [borrando, setBorrando] = useState(false)
 
-  const esDueno = user?.id === negocio.propietario_id
-  const lista = useAsync((s) => resenas.listar(negocio.id, { page, limit: LIMITE }, s), [negocio.id, page])
-  const mia = useAsync((s) => (user && !esDueno ? resenas.mia(negocio.id, s) : Promise.resolve(null)), [negocio.id, user?.id, esDueno])
+  const esDueno = user?.id === negocio?.propietario_id
+  const lista = useAsync((s) => resenas.listar(negocio?.id, { page, limit: LIMITE }, s), [negocio?.id, page])
+  const mia = useAsync((s) => (user && !esDueno ? resenas.mia(negocio?.id, s) : Promise.resolve(null)), [negocio?.id, user?.id, esDueno])
 
   const refrescar = () => {
     lista.recargar()
@@ -94,12 +94,15 @@ export default function ReviewSection({ negocio, onChanged }) {
     }
   }
 
+  // Extracción segura de elementos con respaldo a arreglo vacío
+  const itemsResenas = Array.isArray(lista?.data?.items) ? lista.data.items : []
+
   let formulario
   if (!user) {
-    formulario = <p className="aviso">¿Ya conoces este negocio? <Link to="/login" state={{ from: `/negocio/${negocio.id}` }}>Inicia sesión</Link> para dejar tu reseña.</p>
+    formulario = <p className="aviso">¿Ya conoces este negocio? <Link to="/login" state={{ from: `/negocio/${negocio?.id}` }}>Inicia sesión</Link> para dejar tu reseña.</p>
   } else if (esDueno) {
     formulario = <p className="aviso">No puedes calificar tu propio negocio.</p>
-  } else if (mia.loading && mia.data === undefined) {
+  } else if (lista.loading && lista.data === undefined) {
     formulario = null
   } else if (!mia.data || editando) {
     formulario = <ReviewForm inicial={editando ? mia.data : null} onGuardar={guardar} onCancelar={editando ? () => setEditando(false) : null} />
@@ -107,16 +110,17 @@ export default function ReviewSection({ negocio, onChanged }) {
 
   return (
     <section className="seccion-interna" aria-labelledby="titulo-resenas">
-      <h2 id="titulo-resenas">Reseñas <span className="texto-suave">({negocio.total_resenas})</span></h2>
+      <h2 id="titulo-resenas">Reseñas <span className="texto-suave">({negocio?.total_resenas ?? 0})</span></h2>
       {formulario}
 
       {lista.loading && lista.data === undefined && <Spinner />}
       {lista.error && <ErrorState error={lista.error} onRetry={lista.recargar} />}
-      {lista.data && lista.data.items.length === 0 && <EmptyState titulo="Aún no hay reseñas">Sé la primera persona en calificar este negocio.</EmptyState>}
-      {lista.data && lista.data.items.length > 0 && (
+      {lista.data && itemsResenas.length === 0 && <EmptyState titulo="Aún no hay reseñas">Sé la primera persona en calificar este negocio.</EmptyState>}
+      
+      {itemsResenas.length > 0 && (
         <>
           <ul className="lista-resenas">
-            {lista.data.items.map((r) => {
+            {itemsResenas.map((r) => {
               const propia = r.user_id === user?.id
               return (
                 <li key={r.id} className="resena" data-testid="resena">
@@ -136,7 +140,7 @@ export default function ReviewSection({ negocio, onChanged }) {
               )
             })}
           </ul>
-          <Pagination page={lista.data.page} pages={lista.data.pages} onChange={setPage} />
+          <Pagination page={lista?.data?.page ?? 1} pages={lista?.data?.pages ?? 1} onChange={setPage} />
         </>
       )}
 

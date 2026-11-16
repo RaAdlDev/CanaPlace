@@ -11,16 +11,28 @@ export default function Modal({ titulo, onClose, children, tamano = 'md', classN
     const previo = document.activeElement
     const scroll = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    caja.current?.querySelector('[data-autofocus], input, select, textarea, button:not(.modal-cerrar)')?.focus()
-    if (!caja.current?.contains(document.activeElement)) caja.current?.focus()
+
+    // Foco inicial seguro
+    const elementoInicial = caja.current?.querySelector('[data-autofocus], input, select, textarea, button:not(.modal-cerrar)')
+    if (elementoInicial) {
+      elementoInicial.focus()
+    } else {
+      caja.current?.focus()
+    }
 
     const alTeclear = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose?.()
+      }
       if (e.key !== 'Tab') return
-      const enfocables = caja.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')
-      if (!enfocables.length) return
+      
+      // Búsqueda segura de elementos enfocables
+      const enfocables = caja.current?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')
+      if (!enfocables || enfocables.length === 0) return
+
       const primero = enfocables[0]
       const ultimo = enfocables[enfocables.length - 1]
+
       if (e.shiftKey && document.activeElement === primero) {
         e.preventDefault()
         ultimo.focus()
@@ -29,6 +41,7 @@ export default function Modal({ titulo, onClose, children, tamano = 'md', classN
         primero.focus()
       }
     }
+
     document.addEventListener('keydown', alTeclear)
     return () => {
       document.removeEventListener('keydown', alTeclear)
@@ -39,7 +52,7 @@ export default function Modal({ titulo, onClose, children, tamano = 'md', classN
   }, [])
 
   return createPortal(
-    <div className="modal-fondo" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-fondo" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div ref={caja} className={`modal modal-${tamano} ${className}`} role="dialog" aria-modal="true" aria-labelledby={idTitulo} tabIndex={-1}>
         <header className="modal-cabecera">
           <h2 id={idTitulo}>{titulo}</h2>

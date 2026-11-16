@@ -30,6 +30,10 @@ export default function NegociosAdmin() {
   const lista = useAsync((s) => admin.negocios({ q: qRetrasado, verificado, page, limit: 10 }, s), [qRetrasado, verificado, page])
   const tags = useAsync((s) => categorias({}, s), [])
 
+  // Listas seguras con respaldo a arreglo vacío
+  const itemsNegocios = Array.isArray(lista?.data?.items) ? lista.data.items : []
+  const tagsSeguros = Array.isArray(tags?.data) ? tags.data : []
+
   async function ejecutar(accion, mensaje) {
     setTrabajando(true)
     try {
@@ -109,12 +113,12 @@ export default function NegociosAdmin() {
 
       {lista.loading && !lista.data && <Spinner />}
       {lista.error && <ErrorState error={lista.error} onRetry={lista.recargar} />}
-      {lista.data && lista.data.items.length === 0 && <EmptyState titulo="No hay negocios con esos filtros" />}
-      {lista.data && lista.data.items.length > 0 && (
+      {lista.data && itemsNegocios.length === 0 && <EmptyState titulo="No hay negocios con esos filtros" />}
+      {lista.data && itemsNegocios.length > 0 && (
         <>
-          <p className="texto-suave" data-testid="total-negocios-admin">{lista.data.total} {lista.data.total === 1 ? 'negocio' : 'negocios'}</p>
-          <DataTable columnas={columnas} filas={lista.data.items} etiqueta="Negocios" />
-          <Pagination page={lista.data.page} pages={lista.data.pages} onChange={setPage} />
+          <p className="texto-suave" data-testid="total-negocios-admin">{lista.data.total ?? itemsNegocios.length} {(lista.data.total ?? itemsNegocios.length) === 1 ? 'negocio' : 'negocios'}</p>
+          <DataTable columnas={columnas} filas={itemsNegocios} etiqueta="Negocios" />
+          <Pagination page={lista?.data?.page ?? 1} pages={lista?.data?.pages ?? 1} onChange={setPage} />
         </>
       )}
 
@@ -122,7 +126,7 @@ export default function NegociosAdmin() {
         <Modal titulo={`Editar: ${edicion.nombre_negocio}`} onClose={() => setEdicion(null)} tamano="lg">
           <BusinessForm
             negocio={edicion}
-            tags={tags.data ?? []}
+            tags={tagsSeguros}
             textoEnviar="Guardar cambios"
             onCancelar={() => setEdicion(null)}
             onSubmit={async (payload) => {

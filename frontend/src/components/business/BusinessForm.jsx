@@ -14,17 +14,19 @@ const ETIQUETAS = { nombre_negocio: 'El nombre', descripcion: 'La descripción',
 export function validarNegocio(v) {
   const e = {}
   for (const [campo, [min, max]] of Object.entries(LIMITES)) {
-    const t = v[campo].trim()
+    const t = (v[campo] ?? '').trim()
     if (t.length < min) e[campo] = `${ETIQUETAS[campo]} debe tener al menos ${min} caracteres`
     else if (t.length > max) e[campo] = `${ETIQUETAS[campo]} puede tener máximo ${max} caracteres`
   }
-  const tel = v.telefono.trim()
-  const wa = v.whatsapp.trim()
+  const tel = (v.telefono ?? '').trim()
+  const wa = (v.whatsapp ?? '').trim()
   if (!tel && !wa) e.contacto = 'Indica al menos un medio de contacto: teléfono o WhatsApp'
   if (tel && !telefonoValido(tel)) e.telefono = 'Teléfono inválido: usa de 8 a 15 dígitos (puede iniciar con +)'
   if (wa && !telefonoValido(wa)) e.whatsapp = 'WhatsApp inválido: usa de 8 a 15 dígitos (puede iniciar con +)'
-  if (v.tag_ids.length < 1) e.tag_ids = 'Elige al menos una categoría'
-  v.precios.forEach((p, i) => {
+  if ((v.tag_ids ?? []).length < 1) e.tag_ids = 'Elige al menos una categoría'
+  
+  const preciosSeguros = Array.isArray(v.precios) ? v.precios : []
+  preciosSeguros.forEach((p, i) => {
     const vacio = !p.descripcion.trim() && p.monto === ''
     if (vacio) return
     if (!p.descripcion.trim()) e[`precios.${i}.descripcion`] = 'Describe el producto o servicio'
@@ -37,6 +39,9 @@ export function validarNegocio(v) {
 }
 
 function valoresIniciales(n, siguienteClave) {
+  const tagsIniciales = Array.isArray(n?.tags) ? n.tags.map((t) => t.id) : (Array.isArray(n?.tag_ids) ? n.tag_ids : [])
+  const preciosIniciales = Array.isArray(n?.precios) ? n.precios : []
+
   return {
     nombre_negocio: n?.nombre_negocio ?? '',
     descripcion: n?.descripcion ?? '',
@@ -45,8 +50,13 @@ function valoresIniciales(n, siguienteClave) {
     estado: n?.estado ?? '',
     telefono: n?.telefono ?? '',
     whatsapp: n?.whatsapp ?? '',
-    tag_ids: n?.tags.map((t) => t.id) ?? [],
-    precios: (n?.precios ?? []).map((p) => ({ clave: siguienteClave(), descripcion: p.descripcion, monto: String(p.monto), es_principal: p.es_principal })),
+    tag_ids: tagsIniciales,
+    precios: preciosIniciales.map((p) => ({ 
+      clave: siguienteClave(), 
+      descripcion: p.descripcion ?? '', 
+      monto: p.monto !== undefined && p.monto !== null ? String(p.monto) : '', 
+      es_principal: Boolean(p.es_principal) 
+    })),
   }
 }
 
@@ -54,7 +64,7 @@ function valoresIniciales(n, siguienteClave) {
  * Formulario de negocio (crear / editar). `onSubmit(payload)` debe devolver una promesa;
  * si el servidor rechaza datos, sus errores se muestran en el campo correspondiente.
  */
-export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnviar = 'Guardar', onCancelar }) {
+export default function BusinessForm({ negocio = null, tags = [], onSubmit, textoEnviar = 'Guardar', onCancelar }) {
   const contador = useRef(0)
   const siguienteClave = () => ++contador.current
   const [v, setV] = useState(() => valoresIniciales(negocio, siguienteClave))
@@ -63,30 +73,40 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
   const [enviando, setEnviando] = useState(false)
   const formulario = useRef(null)
 
+  // Listas seguras
+  const tagsSeguros = Array.isArray(tags) ? tags : []
+  const preciosSeguros = Array.isArray(v.precios) ? v.precios : []
+  const tagIdsSeguros = Array.isArray(v.tag_ids) ? v.tag_ids : []
+
   const cambiar = (campo) => (e) => {
-    setV((s) => ({ ...s, [campo]: e.target.value }))
+    const valor = e.target.value
+    setV((s) => ({ ...s, [campo]: valor }))
     setErrores((x) => ({ ...x, [campo]: undefined, ...(campo === 'telefono' || campo === 'whatsapp' ? { contacto: undefined } : {}) }))
   }
+
   const alternarTag = (id) => {
     setV((s) => {
-      const activo = s.tag_ids.includes(id)
-      if (!activo && s.tag_ids.length >= MAX_TAGS) return s
-      return { ...s, tag_ids: activo ? s.tag_ids.filter((t) => t !== id) : [...s.tag_ids, id] }
+      const currentTagIds = Array.isArray(s.tag_ids) ? s.tag_ids : []
+      const activo = currentTagIds.includes(id)
+      if (!activo && currentTagIds.length >= MAX_TAGS) return s
+      return { ...s, tag_ids: activo ? currentTagIds.filter((t) => t !== id) : [...currentTagIds, id] }
     })
     setErrores((x) => ({ ...x, tag_ids: undefined }))
   }
+
   const cambiarPrecio = (i, campo, valor) => {
     setV((s) => ({
       ...s,
-      precios: s.precios.map((p, n) => {
+      precios: preciosSeguros.map((p, n) => {
         if (campo === 'es_principal') return { ...p, es_principal: n === i ? valor : false }
         return n === i ? { ...p, [campo]: valor } : p
       }),
     }))
     setErrores((x) => ({ ...x, [`precios.${i}.${campo}`]: undefined }))
   }
-  const agregarPrecio = () => setV((s) => (s.precios.length >= MAX_PRECIOS ? s : { ...s, precios: [...s.precios, { clave: siguienteClave(), descripcion: '', monto: '', es_principal: false }] }))
-  const quitarPrecio = (i) => setV((s) => ({ ...s, precios: s.precios.filter((_, n) => n !== i) }))
+
+  const agregarPrecio = () => setV((s) => (preciosSeguros.length >= MAX_PRECIOS ? s : { ...s, precios: [...preciosSeguros, { clave: siguienteClave(), descripcion: '', monto: '', es_principal: false }] }))
+  const quitarPrecio = (i) => setV((s) => ({ ...s, precios: preciosSeguros.filter((_, n) => n !== i) }))
 
   const enfocarPrimerError = () => requestAnimationFrame(() => formulario.current?.querySelector('[aria-invalid="true"], .con-error input, .con-error button')?.focus())
 
@@ -107,9 +127,8 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
       estado: v.estado.trim(),
       telefono: v.telefono.trim() || null,
       whatsapp: v.whatsapp.trim() || null,
-      tag_ids: v.tag_ids,
-      // las filas totalmente vacías se ignoran
-      precios: v.precios
+      tag_ids: tagIdsSeguros,
+      precios: preciosSeguros
         .filter((p) => p.descripcion.trim() || p.monto !== '')
         .map((p) => ({ descripcion: p.descripcion.trim(), monto: Number(p.monto).toFixed(2), es_principal: p.es_principal })),
     }
@@ -117,10 +136,10 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
     try {
       await onSubmit(payload)
     } catch (err) {
-      const { message, fields } = parseApiError(err)
+      const parsed = parseApiError(err)
+      const fields = parsed?.fields || {}
       setErrores(fields)
-      // si el servidor señaló campos concretos, el detalle va junto a cada campo (sin repetirlo arriba)
-      setBanner(Object.keys(fields).length ? 'Revisa los campos marcados en rojo.' : message)
+      setBanner(Object.keys(fields).length ? 'Revisa los campos marcados en rojo.' : parsed.message)
       enfocarPrimerError()
     } finally {
       setEnviando(false)
@@ -129,7 +148,7 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
 
   const texto = (campo, label, extra = {}) => (
     <Field label={label} error={errores[campo]} hint={extra.hint}>
-      {(p) => <input {...p} type={extra.type || 'text'} value={v[campo]} onChange={cambiar(campo)} maxLength={LIMITES[campo]?.[1] ?? 20} autoComplete={extra.autoComplete || 'off'} inputMode={extra.inputMode} placeholder={extra.placeholder} />}
+      {(p) => <input {...p} type={extra.type || 'text'} value={v[campo] ?? ''} onChange={cambiar(campo)} maxLength={LIMITES[campo]?.[1] ?? 20} autoComplete={extra.autoComplete || 'off'} inputMode={extra.inputMode} placeholder={extra.placeholder} />}
     </Field>
   )
 
@@ -140,8 +159,8 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
       <fieldset>
         <legend>Datos del negocio</legend>
         {texto('nombre_negocio', 'Nombre del negocio *', { placeholder: 'Ej. Decoradora Atelier' })}
-        <Field label="Descripción *" error={errores.descripcion} hint={`${v.descripcion.length}/2000 · Cuenta qué ofreces y qué te hace especial`}>
-          {(p) => <textarea {...p} rows={4} maxLength={2000} value={v.descripcion} onChange={cambiar('descripcion')} />}
+        <Field label="Descripción *" error={errores.descripcion} hint={`${(v.descripcion ?? '').length}/2000 · Cuenta qué ofreces y qué te hace especial`}>
+          {(p) => <textarea {...p} rows={4} maxLength={2000} value={v.descripcion ?? ''} onChange={cambiar('descripcion')} />}
         </Field>
       </fieldset>
 
@@ -165,12 +184,12 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
       </fieldset>
 
       <fieldset className={errores.tag_ids ? 'con-error' : ''}>
-        <legend>Categorías * <span className="texto-suave">({v.tag_ids.length}/{MAX_TAGS})</span></legend>
-        {tags.length === 0 && <p className="texto-suave">Aún no hay categorías disponibles. Pide a un administrador que las cree.</p>}
+        <legend>Categorías * <span className="texto-suave">({tagIdsSeguros.length}/{MAX_TAGS})</span></legend>
+        {tagsSeguros.length === 0 && <p className="texto-suave">Aún no hay categorías disponibles. Pide a un administrador que las cree.</p>}
         <div className="chips">
-          {tags.map((t) => {
-            const activo = v.tag_ids.includes(t.id)
-            return <TagChip key={t.id} tag={t} seleccionada={activo} deshabilitada={!activo && v.tag_ids.length >= MAX_TAGS} onClick={() => alternarTag(t.id)} />
+          {tagsSeguros.map((t) => {
+            const activo = tagIdsSeguros.includes(t.id)
+            return <TagChip key={t.id} tag={t} seleccionada={activo} deshabilitada={!activo && tagIdsSeguros.length >= MAX_TAGS} onClick={() => alternarTag(t.id)} />
           })}
         </div>
         {errores.tag_ids ? <small className="error-campo" role="alert">{errores.tag_ids}</small> : <small className="texto-suave">Elige hasta {MAX_TAGS}.</small>}
@@ -179,21 +198,21 @@ export default function BusinessForm({ negocio = null, tags, onSubmit, textoEnvi
       <fieldset>
         <legend>Precios <span className="texto-suave">(opcional)</span></legend>
         <p className="texto-suave">Marca como principal el precio que verán primero en las tarjetas. Si no marcas ninguno, se muestra el más bajo.</p>
-        {v.precios.map((p, i) => (
+        {preciosSeguros.map((p, i) => (
           <div className="fila-precio" key={p.clave}>
             <Field label="Producto o servicio" error={errores[`precios.${i}.descripcion`]}>
-              {(props) => <input {...props} value={p.descripcion} maxLength={120} onChange={(e) => cambiarPrecio(i, 'descripcion', e.target.value)} placeholder="Ej. Afinación mayor" />}
+              {(props) => <input {...props} value={p.descripcion ?? ''} maxLength={120} onChange={(e) => cambiarPrecio(i, 'descripcion', e.target.value)} placeholder="Ej. Afinación mayor" />}
             </Field>
             <Field label="Precio (MXN)" error={errores[`precios.${i}.monto`]}>
-              {(props) => <input {...props} value={p.monto} inputMode="decimal" onChange={(e) => cambiarPrecio(i, 'monto', e.target.value)} placeholder="850.00" />}
+              {(props) => <input {...props} value={p.monto ?? ''} inputMode="decimal" onChange={(e) => cambiarPrecio(i, 'monto', e.target.value)} placeholder="850.00" />}
             </Field>
             <label className="check">
-              <input type="checkbox" checked={p.es_principal} onChange={(e) => cambiarPrecio(i, 'es_principal', e.target.checked)} /> Principal
+              <input type="checkbox" checked={Boolean(p.es_principal)} onChange={(e) => cambiarPrecio(i, 'es_principal', e.target.checked)} /> Principal
             </label>
             <button type="button" className="icon-btn peligro" onClick={() => quitarPrecio(i)} aria-label={`Quitar precio ${i + 1}`}><Trash2 size={18} /></button>
           </div>
         ))}
-        <Button variant="secondary" size="sm" onClick={agregarPrecio} disabled={v.precios.length >= MAX_PRECIOS}>
+        <Button variant="secondary" size="sm" onClick={agregarPrecio} disabled={preciosSeguros.length >= MAX_PRECIOS}>
           <Plus size={16} aria-hidden="true" /> Agregar precio
         </Button>
       </fieldset>

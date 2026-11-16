@@ -18,6 +18,7 @@ const ROLES = { usuario: 'Usuario', admin: 'Administrador', super_admin: 'Super 
 
 /** Mismas reglas que el backend: nadie borra al super admin ni a sí mismo; solo el super admin borra admins. */
 export function puedeEliminar(actor, objetivo) {
+  if (!actor || !objetivo) return false
   if (objetivo.id === actor.id || objetivo.rol === 'super_admin') return false
   if (objetivo.rol === 'admin') return actor.rol === 'super_admin'
   return true
@@ -50,12 +51,15 @@ export default function UsuariosAdmin() {
     }
   }
 
+  // Lista segura de usuarios
+  const itemsUsuarios = Array.isArray(lista?.data?.items) ? lista.data.items : []
+
   const columnas = [
     {
       titulo: 'Usuario',
       render: (u) => (
         <div>
-          <strong>{u.nombre}</strong>{u.id === yo.id && <em className="etiqueta-principal">Tú</em>}
+          <strong>{u.nombre}</strong>{u.id === yo?.id && <em className="etiqueta-principal">Tú</em>}
           <div className="texto-suave celda-secundaria">{u.email}</div>
         </div>
       ),
@@ -74,7 +78,7 @@ export default function UsuariosAdmin() {
             <option value="admin">Administrador</option>
           </select>
         ) : (
-          <span className={`rol rol-${u.rol}`}>{ROLES[u.rol]}</span>
+          <span className={`rol rol-${u.rol}`}>{ROLES[u.rol] ?? u.rol}</span>
         ),
     },
     { titulo: 'Negocio', render: (u) => (u.negocio_id ? <Link className="enlace" to={`/negocio/${u.negocio_id}`}>Ver negocio</Link> : <span className="texto-suave">—</span>) },
@@ -112,12 +116,12 @@ export default function UsuariosAdmin() {
 
       {lista.loading && !lista.data && <Spinner />}
       {lista.error && <ErrorState error={lista.error} onRetry={lista.recargar} />}
-      {lista.data && lista.data.items.length === 0 && <EmptyState titulo="No hay usuarios con esos filtros" />}
-      {lista.data && lista.data.items.length > 0 && (
+      {lista.data && itemsUsuarios.length === 0 && <EmptyState titulo="No hay usuarios con esos filtros" />}
+      {lista.data && itemsUsuarios.length > 0 && (
         <>
-          <p className="texto-suave" data-testid="total-usuarios-admin">{lista.data.total} {lista.data.total === 1 ? 'usuario' : 'usuarios'}</p>
-          <DataTable columnas={columnas} filas={lista.data.items} etiqueta="Usuarios" />
-          <Pagination page={lista.data.page} pages={lista.data.pages} onChange={setPage} />
+          <p className="texto-suave" data-testid="total-usuarios-admin">{lista.data.total ?? itemsUsuarios.length} {(lista.data.total ?? itemsUsuarios.length) === 1 ? 'usuario' : 'usuarios'}</p>
+          <DataTable columnas={columnas} filas={itemsUsuarios} etiqueta="Usuarios" />
+          <Pagination page={lista?.data?.page ?? 1} pages={lista?.data?.pages ?? 1} onChange={setPage} />
         </>
       )}
 

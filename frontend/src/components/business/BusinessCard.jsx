@@ -8,7 +8,11 @@ import ContactButtons from './ContactButtons'
 
 /** Tarjeta de negocio: miniatura, insignia, etiquetas, dirección corta, contacto, estrellas y precio. */
 export default function BusinessCard({ negocio: n }) {
+  if (!n) return null
+
   const destino = `/negocio/${n.id}`
+  const tagsSeguros = Array.isArray(n.tags) ? n.tags : []
+
   return (
     <article className="tarjeta" data-testid="tarjeta-negocio">
       <Link to={destino} className="tarjeta-imagen" tabIndex={-1} aria-hidden="true">
@@ -20,12 +24,12 @@ export default function BusinessCard({ negocio: n }) {
       </Link>
       <div className="tarjeta-cuerpo">
         <h3 className="tarjeta-titulo">
-          <Link to={destino}>{n.nombre_negocio}</Link>
+          <Link to={destino}>{n.nombre_negocio ?? 'Negocio'}</Link>
           {n.verificado && <VerifiedBadge compacta />}
         </h3>
-        {n.tags.length > 0 && (
+        {tagsSeguros.length > 0 && (
           <div className="pildoras">
-            {n.tags.map((t) => <TagChip key={t.id} tag={t} />)}
+            {tagsSeguros.map((t) => <TagChip key={t.id} tag={t} />)}
           </div>
         )}
         <p className="tarjeta-zona">
@@ -64,9 +68,13 @@ export function BusinessCardSkeleton() {
 }
 
 export function BusinessGrid({ negocios }) {
+  const negociosSeguros = Array.isArray(negocios) ? negocios : []
+
+  if (negociosSeguros.length === 0) return null
+
   return (
     <div className="rejilla-tarjetas">
-      {negocios.map((n) => <BusinessCard key={n.id} negocio={n} />)}
+      {negociosSeguros.map((n) => <BusinessCard key={n.id} negocio={n} />)}
     </div>
   )
 }

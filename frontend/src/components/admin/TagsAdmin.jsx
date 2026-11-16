@@ -21,6 +21,9 @@ export default function TagsAdmin() {
   const [porBorrar, setPorBorrar] = useState(null)
   const [trabajando, setTrabajando] = useState(false)
 
+  // Extracción segura asegurando que siempre sea un arreglo
+  const categoriasSeguras = Array.isArray(lista?.data) ? lista.data : []
+
   async function crear(e) {
     e.preventDefault()
     if (nuevo.nombre.trim().length < 2) return setErrorNuevo('El nombre debe tener al menos 2 caracteres')
@@ -85,7 +88,7 @@ export default function TagsAdmin() {
       {lista.error && <ErrorState error={lista.error} onRetry={lista.recargar} />}
       {lista.data && (
         <ul className="lista-tags" aria-label="Categorías existentes">
-          {lista.data.map((t) => (
+          {categoriasSeguras.map((t) => (
             <li key={t.id} data-testid="tag-admin">
               {edicion?.id === t.id ? (
                 <div className="tag-edicion">
@@ -107,7 +110,7 @@ export default function TagsAdmin() {
               )}
             </li>
           ))}
-          {lista.data.length === 0 && <li className="texto-suave">Aún no hay categorías. Crea la primera arriba.</li>}
+          {categoriasSeguras.length === 0 && <li className="texto-suave">Aún no hay categorías. Crea la primera arriba.</li>}
         </ul>
       )}
 

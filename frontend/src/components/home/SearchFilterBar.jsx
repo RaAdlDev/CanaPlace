@@ -25,9 +25,10 @@ export default function SearchFilterBar({
 }) {
   const [abierto, setAbierto] = useState(false)
 
-  // Aseguramos que zonas y tags siempre sean arreglos seguros
+  // Blindaje total contra cualquier valor nulo o indefinido de la API o del padre
   const zonasSeguras = Array.isArray(zonas) ? zonas : []
   const tagsSeguros = Array.isArray(tags) ? tags : []
+  const tagIdsSeguros = Array.isArray(tagIds) ? tagIds : []
 
   return (
     <div className="filtros" role="search">
@@ -84,7 +85,12 @@ export default function SearchFilterBar({
         {tagsSeguros.length > 0 && (
           <div className="filtros-tags" role="group" aria-label="Categorías">
             {tagsSeguros.map((t) => (
-              <TagChip key={t.id} tag={t} seleccionada={tagIds.includes(t.id)} onClick={() => onTag(t.id)} />
+              <TagChip 
+                key={t.id} 
+                tag={t} 
+                seleccionada={tagIdsSeguros.includes(t.id)} 
+                onClick={() => onTag(t.id)} 
+              />
             ))}
           </div>
         )}

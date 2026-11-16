@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react'
 
 /** Galería de trabajos: imagen principal con flechas, deslizar en móvil, teclado y miniaturas. */
-export default function Gallery({ imagenes, nombre }) {
+export default function Gallery({ imagenes = [], nombre = 'Negocio' }) {
   const [i, setI] = useState(0)
   const inicioToque = useRef(null)
-  const total = imagenes.length
+
+  // Aseguramos que imagenes siempre sea un arreglo seguro
+  const imagenesSeguras = Array.isArray(imagenes) ? imagenes : []
+  const total = imagenesSeguras.length
 
   useEffect(() => {
     setI(0)
@@ -19,6 +22,7 @@ export default function Gallery({ imagenes, nombre }) {
       </div>
     )
   }
+
   const ir = (n) => setI((n + total) % total)
 
   return (
@@ -36,7 +40,7 @@ export default function Gallery({ imagenes, nombre }) {
           if (Math.abs(dx) > 40) ir(dx < 0 ? i + 1 : i - 1)
         }}
       >
-        <img src={imagenes[i].url} alt={`${nombre}: foto ${i + 1} de ${total}`} data-testid="galeria-imagen" />
+        <img src={imagenesSeguras[i]?.url} alt={`${nombre}: foto ${i + 1} de ${total}`} data-testid="galeria-imagen" />
         {total > 1 && (
           <>
             <button type="button" className="galeria-flecha izq" onClick={() => ir(i - 1)} aria-label="Foto anterior"><ChevronLeft size={22} /></button>
@@ -47,8 +51,8 @@ export default function Gallery({ imagenes, nombre }) {
       </div>
       {total > 1 && (
         <div className="galeria-miniaturas">
-          {imagenes.map((im, n) => (
-            <button key={im.id} type="button" className={n === i ? 'activa' : ''} onClick={() => setI(n)} aria-label={`Ver foto ${n + 1}`} aria-current={n === i}>
+          {imagenesSeguras.map((im, n) => (
+            <button key={im.id ?? n} type="button" className={n === i ? 'activa' : ''} onClick={() => setI(n)} aria-label={`Ver foto ${n + 1}`} aria-current={n === i}>
               <img src={im.miniatura_url} alt="" loading="lazy" />
             </button>
           ))}
