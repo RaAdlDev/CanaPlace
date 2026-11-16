@@ -25,7 +25,19 @@ class FormatoNoSoportado(Exception):
 
 
 def media_root() -> Path:
-    return Path(get_settings().MEDIA_DIR).resolve()
+    configured_path = Path(get_settings().MEDIA_DIR).resolve()
+    try:
+        configured_path.mkdir(parents=True, exist_ok=True)
+        # Prueba rápida de escritura para validar permisos en el volumen
+        test_file = configured_path / ".write_test"
+        test_file.touch(exist_ok=True)
+        test_file.unlink(missing_ok=True)
+        return configured_path
+    except (PermissionError, OSError):
+        # Si /data o la ruta externa no tiene permisos, usa una carpeta local segura
+        fallback = Path("./media").resolve()
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback
 
 
 def _redimensionar(img: Image.Image, ancho_max: int) -> Image.Image:
