@@ -1,5 +1,21 @@
 /* ------------------------------------------------------------------ inicio */
-.hero { background: radial-gradient(1200px 400px at 80% -10%, #14b8a6 0%, transparent 60%), linear-gradient(160deg, #134e4a 0%, #0f766e 60%, #0d9488 100%); color: #fff; padding-block: 2.5rem 3rem; }
+.hero {
+  background:
+    radial-gradient(
+      1200px 400px at 80% -10%,
+      rgba(245, 158, 114, 0.45) 0%,
+      transparent 60%
+    ),
+    linear-gradient(
+      160deg,
+      #3730A3 0%,
+      #4F46E5 60%,
+      #6366F1 100%
+    );
+
+  color: #fff;
+  padding-block: 2.5rem 3rem;
+}
 .hero-inner { display: grid; gap: 1.1rem; justify-items: start; }
 .hero h1 { max-width: 22ch; }
 .hero-sub { color: #ccfbf1; font-size: 1.05rem; max-width: 46ch; }

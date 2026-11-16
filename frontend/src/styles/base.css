@@ -1,21 +1,29 @@
 /* ------------------------------------------------------------------ tokens y reset */
 :root {
-  --primario: #0f766e;
-  --primario-oscuro: #115e59;
-  --primario-claro: #5eead4;
-  --primario-suave: #f0fdfa;
-  --acento: #f59e0b;
-  --acento-oscuro: #d97706;
-  --texto: #0f172a;
-  --suave: #64748b;
-  --borde: #e2e8f0;
-  --fondo: #f8fafc;
-  --superficie: #ffffff;
-  --peligro: #dc2626;
-  --peligro-suave: #fef2f2;
-  --exito: #16a34a;
-  --verificado: #2563eb;
-  --whatsapp: #16a34a;
+  --primario: #4F46E5;
+  --primario-oscuro: #3730A3;
+  --primario-claro: #A5B4FC;
+  --primario-suave: #EEF2FF;
+
+  /* Acento durazno */
+  --acento: #F59E72;
+  --acento-oscuro: #D98255;
+
+  /* Tipografía */
+  --texto: #25264A;
+  --suave: #71749A;
+
+  --borde: #E4E6F0;
+  --fondo: #F8FAFF;
+  --superficie: #FFFFFF;
+
+
+  --peligro: #DC2626;
+  --peligro-suave: #FEF2F2;
+  --exito: #16A34A;
+  --verificado: #4F46E5;
+  --whatsapp: #16A34A;
+  
   --radio: 14px;
   --radio-sm: 10px;
   --sombra: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.06);

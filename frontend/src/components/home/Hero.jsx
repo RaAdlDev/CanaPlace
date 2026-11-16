@@ -16,8 +16,8 @@ export default function Hero() {
   return (
     <section className="hero">
       <div className="contenedor hero-inner">
-        <h1>El directorio digital gratuito para pequeños y medianos emprendedores de la zona</h1>
-        <p className="hero-sub">Encuentra mecánicos, comida, barberías, artesanías y más, cerca de ti y sin intermediarios.</p>
+        <h1>El directorio digital gratuito para emprendedores. Encuentra al profesional que necesitas.</h1>
+        <p className="hero-sub">Encuentra mecánicos, comida, barberías, decoradores y más, cerca de ti y sin intermediarios.</p>
         <form className="hero-buscador" onSubmit={buscar} role="search">
           <label htmlFor="hero-q" className="solo-lector">¿Qué estás buscando?</label>
           <Search size={20} aria-hidden="true" />
