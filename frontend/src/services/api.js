@@ -77,7 +77,7 @@ export const negocios = {
     })
   },
   eliminarImagen: (id, imagenId) => borrar(`/posts/${id}/imagenes/${imagenId}`),
-  qrUrl: (id, descargar = false) => `/api/posts/${id}/qr${descargar ? '?descargar=true' : ''}`,
+qrUrl: (id, descargar = false) => `${api.defaults.baseURL}/posts/${id}/qr${descargar ? '?descargar=true' : ''}`,
 }
 
 // ---------------------------------------------------------------- reseñas
