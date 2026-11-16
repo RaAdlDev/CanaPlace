@@ -23,7 +23,7 @@ RUN useradd --create-home --uid 10001 appuser \
     && chmod +x docker-entrypoint.sh
 USER appuser
 
-VOLUME ["/data/media"]
+#VOLUME ["/data/media"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

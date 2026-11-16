@@ -19,17 +19,6 @@
       - "${API_PORT:-8000}:8000"
     volumes:
       - media:/data/media
-
-  web:
-    build: ./frontend
-    restart: unless-stopped
-    depends_on:
-      api:
-        condition: service_healthy
-    ports:
-      - "${WEB_PORT:-8080}:80"
-    # nginx sirve la app y reenvía /api y /media a la API: el navegador solo habla con este servicio.
-
 volumes:
   pgdata:
   media:
