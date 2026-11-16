@@ -1,18 +1,16 @@
 import axios from 'axios'
 import { TOKEN_KEY } from '../utils/constants'
 
-// Si estamos en producción (Railway), usa directamente la URL pública de tu backend; si no, usa '/api' (proxy de Vite en local)
-const rawUrl = import.meta.env.VITE_API_URL
-const baseURL = rawUrl ? `${rawUrl.replace(/\/+$/, '')}/api` : '/api'
-/**
- * Cliente de la API de CanaPlace (FastAPI).
- */
+// Usa directamente la variable de entorno de Railway; si no existe (en local), usa '/api'
+const baseURL = import.meta.env.VITE_API_URL || '/api'
+
 export const api = axios.create({
   baseURL: baseURL,
   timeout: 30000,
-  // FastAPI espera ?tag=1&tag=2 (no tag[]=1&tag[]=2)
   paramsSerializer: { indexes: null },
 })
+
+// ... (el resto de tus interceptores y funciones se quedan igual)
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY)
