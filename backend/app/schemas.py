@@ -208,6 +208,12 @@ class NegocioCard(BaseModel):
     total_resenas: int
     precio: PrecioOut | None
 
+    @model_validator(mode="after")
+    def construir_urls_absolutas(self) -> "NegocioCard":
+        self.imagen_url = _hacer_absoluta(self.imagen_url)
+        self.miniatura_url = _hacer_absoluta(self.miniatura_url)
+        return self
+
 
 class NegocioDetalle(NegocioCard):
     descripcion: str
