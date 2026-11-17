@@ -126,14 +126,15 @@ export function urlMedia(rutaRelativa) {
     return rutaRelativa
   }
   
-  // Limpiamos la ruta
+  // Limpiamos la ruta para evitar duplicados
   const limpia = rutaRelativa.replace(/^\/+/, '').replace(/^media\/+/, '')
   
-  // URL fija de producción para tu backend en Railway
+  // Forzamos el dominio exacto de tu backend en producción de Railway
   const backendProduccion = 'https://canaplacedev.up.railway.app'
   
-  // Si estamos en desarrollo local, usa ruta relativa; en producción, apunta siempre al backend
-  const base = import.meta.env.PROD ? backendProduccion : ''
+  // Si estamos en desarrollo local (Vite dev server), usamos ruta relativa para el proxy.
+  // En cualquier otro caso (producción), usamos siempre la URL absoluta del backend.
+  const base = import.meta.env.DEV ? '' : backendProduccion
   
   return `${base}/media/${limpia}`
 }
