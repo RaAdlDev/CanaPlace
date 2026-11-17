@@ -16,14 +16,10 @@ COPY alembic.ini docker-entrypoint.sh ./
 COPY migrations ./migrations
 COPY app ./app
 
-# Usuario sin privilegios; /data/media es el volumen de imágenes comprimidas y códigos QR.
-RUN useradd --create-home --uid 10001 appuser \
-    && mkdir -p /data/media \
-    && chown -R appuser:appuser /app /data \
+# Preparamos la carpeta del volumen y permisos del entrypoint
+RUN mkdir -p /data/media \
     && chmod +x docker-entrypoint.sh
-USER appuser
 
-#VOLUME ["/data/media"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
