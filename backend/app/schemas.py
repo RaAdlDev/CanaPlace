@@ -3,7 +3,6 @@ import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Generic, Literal, TypeVar
-from pydantic import BaseModel, computed_field
 from app.config import get_settings
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
@@ -109,34 +108,29 @@ class PrecioOut(BaseModel):
 
 class ImagenOut(BaseModel):
     id: int
-    url: str  # Aquí entra la ruta relativa almacenada en DB (ej. "negocios/6/abc.webp")
-    miniatura_url: str  # Aquí entra la ruta relativa (ej. "negocios/6/abc_thumb.webp")
+    url: str
+    miniatura_url: str
     orden: int
 
-    @computed_field
-    @property
-    def url(self) -> str: # Sobrescribimos o calculamos la propiedad para que sea absoluta
-        # Si ya es absoluta, la dejamos tal cual
-        if self.url.startswith("http://") or self.url.startswith("https://"):
-            return self.url
-        
+    @model_validator(mode="after")
+    def construir_urls_absolutas(self) -> "ImagenOut":
         base = get_settings().BACKEND_BASE_URL.rstrip("/")
-        limpia = self.url.lstrip("/")
-        if not limpia.startswith("media/"):
-            limpia = f"media/{limpia}"
-        return f"{base}/{limpia}"
-
-    @computed_field
-    @property
-    def miniatura_url(self) -> str:
-        if self.miniatura_url.startswith("http://") or self.miniatura_url.startswith("https://"):
-            return self.miniatura_url
         
-        base = get_settings().BACKEND_BASE_URL.rstrip("/")
-        limpia = self.miniatura_url.lstrip("/")
-        if not limpia.startswith("media/"):
-            limpia = f"media/{limpia}"
-        return f"{base}/{limpia}"
+        # Transformar url principal si es relativa
+        if self.url and not self.url.startswith(("http://", "https://")):
+            limpia = self.url.lstrip("/")
+            if not limpia.startswith("media/"):
+                limpia = f"media/{limpia}"
+            self.url = f"{base}/{limpia}"
+            
+        # Transformar miniatura_url si es relativa
+        if self.miniatura_url and not self.miniatura_url.startswith(("http://", "https://")):
+            limpia = self.miniatura_url.lstrip("/")
+            if not limpia.startswith("media/"):
+                limpia = f"media/{limpia}"
+            self.miniatura_url = f"{base}/{limpia}"
+            
+        return self
 
 
 # ---------------------------------------------------------------- negocios
