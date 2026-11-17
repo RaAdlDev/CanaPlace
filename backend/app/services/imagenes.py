@@ -9,6 +9,9 @@ import uuid
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+import logging
+
+logger = logging.getLogger(__name__)
 
 from app.config import get_settings
 
@@ -23,7 +26,6 @@ class ImagenInvalida(Exception):
 class FormatoNoSoportado(Exception):
     """Es una imagen, pero en un formato no permitido."""
 
-
 def media_root() -> Path:
     configured_path = Path(get_settings().MEDIA_DIR).resolve()
     try:
@@ -32,13 +34,11 @@ def media_root() -> Path:
         test_file = configured_path / ".write_test"
         test_file.touch(exist_ok=True)
         test_file.unlink(missing_ok=True)
+        logger.info(f"Usando volumen persistente en: {configured_path}")
         return configured_path
-    except (PermissionError, OSError):
-        # Si /data o la ruta externa no tiene permisos, usa una carpeta local segura
-        fallback = Path("./media").resolve()
-        fallback.mkdir(parents=True, exist_ok=True)
-        return fallback
-
+    except (PermissionError, OSError) as e:
+        logger.error(f"¡ERROR CRÍTICO! No se pudo escribir en el volumen {configured_path}: {e}")
+        raise RuntimeError(f"El volumen persistente no tiene permisos de escritura: {e}") from e
 
 def _redimensionar(img: Image.Image, ancho_max: int) -> Image.Image:
     if img.width <= ancho_max:
