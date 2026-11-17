@@ -117,19 +117,23 @@ export const superAdmin = {
 /**
  * Construye la URL absoluta correcta hacia el backend para recursos multimedia (/media/...).
  */
+/**
+ * Construye la URL absoluta hacia el backend para recursos multimedia (/media/...).
+ */
 export function urlMedia(rutaRelativa) {
   if (!rutaRelativa) return ''
   if (rutaRelativa.startsWith('http://') || rutaRelativa.startsWith('https://')) {
     return rutaRelativa
   }
   
-  // Limpiamos la ruta para evitar duplicados de barras o la palabra 'media/'
+  // Limpiamos la ruta
   const limpia = rutaRelativa.replace(/^\/+/, '').replace(/^media\/+/, '')
   
-  // En producción (Railway) apunta directo al backend; en local usa ruta relativa para el proxy de Vite
-  const backendBase = import.meta.env.PROD 
-    ? 'https://canaplacedev.up.railway.app' 
-    : ''
-    
-  return `${backendBase}/media/${limpia}`
+  // URL fija de producción para tu backend en Railway
+  const backendProduccion = 'https://canaplacedev.up.railway.app'
+  
+  // Si estamos en desarrollo local, usa ruta relativa; en producción, apunta siempre al backend
+  const base = import.meta.env.PROD ? backendProduccion : ''
+  
+  return `${base}/media/${limpia}`
 }
