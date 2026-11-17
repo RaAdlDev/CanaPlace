@@ -130,27 +130,6 @@ class ImagenOut(BaseModel):
         self.miniatura_url = _hacer_absoluta(self.miniatura_url)
         return self
 
-    @model_validator(mode="after")
-    def construir_urls_absolutas(self) -> "ImagenOut":
-        base = get_settings().BACKEND_BASE_URL.rstrip("/")
-        
-        # Transformar url principal si es relativa
-        if self.url and not self.url.startswith(("http://", "https://")):
-            limpia = self.url.lstrip("/")
-            if not limpia.startswith("media/"):
-                limpia = f"media/{limpia}"
-            self.url = f"{base}/{limpia}"
-            
-        # Transformar miniatura_url si es relativa
-        if self.miniatura_url and not self.miniatura_url.startswith(("http://", "https://")):
-            limpia = self.miniatura_url.lstrip("/")
-            if not limpia.startswith("media/"):
-                limpia = f"media/{limpia}"
-            self.miniatura_url = f"{base}/{limpia}"
-            
-        return self
-
-
 # ---------------------------------------------------------------- negocios
 def _validar_precios(precios: list[PrecioIn] | None) -> None:
     if precios and sum(1 for p in precios if p.es_principal) > 1:
