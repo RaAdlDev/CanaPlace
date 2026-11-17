@@ -106,11 +106,29 @@ class PrecioOut(BaseModel):
     es_principal: bool
 
 
+def _hacer_absoluta(url: str | None) -> str | None:
+    if not url:
+        return None
+    if url.startswith(("http://", "https://")):
+        return url
+    base = get_settings().BACKEND_BASE_URL.rstrip("/")
+    limpia = url.lstrip("/")
+    if not limpia.startswith("media/"):
+        limpia = f"media/{limpia}"
+    return f"{base}/{limpia}"
+
+
 class ImagenOut(BaseModel):
     id: int
     url: str
     miniatura_url: str
     orden: int
+
+    @model_validator(mode="after")
+    def construir_urls_absolutas(self) -> "ImagenOut":
+        self.url = _hacer_absoluta(self.url)
+        self.miniatura_url = _hacer_absoluta(self.miniatura_url)
+        return self
 
     @model_validator(mode="after")
     def construir_urls_absolutas(self) -> "ImagenOut":
