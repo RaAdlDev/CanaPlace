@@ -21,8 +21,12 @@ class Settings(BaseSettings):
     MINIATURA_ANCHO: int = 400
     IMAGEN_CALIDAD: int = 80
 
-    # URL pública del frontend; el QR apunta a {PUBLIC_BASE_URL}/negocio/{id}
-    PUBLIC_BASE_URL: str = "https://canaplace.com"
+    # URL pública del frontend (para los códigos QR que escanean los clientes)
+    PUBLIC_BASE_URL: str = "https://canaplace.up.railway.app"
+    
+    # URL pública del backend (para servir imágenes y recursos estáticos de forma absoluta)
+    BACKEND_BASE_URL: str = "https://canaplacedev.up.railway.app"
+
     # Orígenes permitidos por CORS, separados por coma
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
